@@ -1,6 +1,7 @@
 """The hook's two pictures once more, held still under the answer (played by
 S3Answer, `hook_hold`): mine above (we stand by the track), yours below (we
-ride), one flash, the world stopped on the two spheres.
+ride), one flash, the world stopped on the two spheres. On "our lengths"
+the moving thing in each picture shrinks by gamma (`give_way`).
 
 Physics: C = 1.6 units/s; the lamp at SPD = 0.6 C; T1 the moment, seconds
 after the flash, the same number for each of us. Each sphere is c T1 around
@@ -23,6 +24,7 @@ from stage3d import World, C
 from s1_same_time import _sphere_in, LIGHT_PANES, LIGHT_SPLIT, LIGHT_FULL, light_band
 
 SPD = 0.6 * C                               # 0.6 c, the speed section 1 names on screen
+GAM = 1.0 / math.sqrt(1.0 - (SPD / C) ** 2)
 T1 = 1.06                 # the moment, s after the flash (each of us)
 RATE = 0.25               # the replay's slow motion
 
@@ -96,6 +98,24 @@ def hook_hold(scene, flash_after=0.9):
         scene.play(srate.animate.set_value(0.0), top.spd.animate.set_value(0.0),
                    bot.spd.animate.set_value(0.0), run_time=0.5)
 
+    def give_way():
+        """Our lengths give way: the moving thing in each picture shrinks by
+        gamma. Mine (the track's): the train, 6 -> 4.8 about the lamp. Yours
+        (the train's): the track, its sleepers 1.25 -> 1.0 and its observers
+        closer, about the lamp's place. The spheres stay: the light is what
+        did not have to change. Animations for one play."""
+        kb, c = ValueTracker(1.0), bot.X.get_value()
+        g0, o0 = bot.ground0, list(bot.obs)
+
+        def track_in(dt):
+            k_ = kb.get_value()
+            bot.spacing.set_value(w.SLEEPER * k_)
+            bot.ground0 = c + (g0 - c) * k_
+            bot.obs = [c + (o - c) * k_ for o in o0]
+        scene.add_updater(track_in)
+        return [top.L.animate.set_value(top.L.get_value() / GAM), kb.animate.set_value(1.0 / GAM)]
+
     glow["replay"] = replay
+    glow["give_way"] = give_way
     glow["worlds"] = (top, bot)
     return glow

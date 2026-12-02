@@ -1515,6 +1515,10 @@ class S3Answer(ZoomScene):
         # no push-in and no replay: the picture "unchanged, held to
         # the end"; the push-in pulled the spheres apart in a
         # still. Each sphere lights on the words that are about it
+        # "our lengths": the moving thing in each picture shrinks by gamma,
+        # and stays so to the end
+        cue("our lengths")
+        self.play(*glow["give_way"](), run_time=0.9, rate_func=smooth)
         cue("our postulate said that light moves at c for everyone")
         self.play(glow["mine"].animate(rate_func=there_and_back).set_value(1.0), run_time=1.1)
         self.play(glow["yours"].animate(rate_func=there_and_back).set_value(1.0), run_time=1.1)
